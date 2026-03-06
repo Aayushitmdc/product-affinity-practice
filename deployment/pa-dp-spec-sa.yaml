@@ -1,0 +1,90 @@
+name: productaffinity-sa-np
+version: v1beta
+entity: product
+type: data
+tags:
+  - DPDomain.Marketing
+  - DPTier.Source Aligned
+description: Source aligned data product for retail data
+
+v1beta:
+  data:
+    meta:
+      title: Retail Data Demo
+      
+
+    collaborators:
+      - name: manishagrawal
+        description: owner
+      - name: deepakjaiswal
+        description: developer
+      - name: nandapage
+        description: consumer
+      - name: aayushisolanki
+        description: consumer
+    resource:
+      refType: dataos
+      ref: bundle:v1beta:productaffinity-bundle-sa
+    inputs:
+      - refType: depot
+        ref: dataos://thirdparty01:onboarding/customer.csv
+
+      - refType: depot
+        ref: dataos://thirdparty01:onboarding/product.csv
+
+      - refType: depot
+        ref: dataos://thirdparty01:onboarding/purchase.csv
+    outputs:
+      - refType: depot
+        ref: dataos://postgres:public/customer_data
+
+      - refType: depot
+        ref: dataos://postgres:public/purchase_data
+
+      - refType: depot
+        ref: dataos://postgres:public/product_data
+
+    # outputs:
+    #   - refType: dataos
+    #     ref: dataset:icebase:training:product_affinity_matrix
+
+    #   - refType: dataos
+    #     ref: dataset:icebase:training:cross_sell_recommendations
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # ports:
+    #   lens:
+    #     ref: lens:v1alpha:productaffinity:public
+    #     refType: dataos
+
+    #   talos:
+    #     - ref: service:v1:product-affinity-api:public
+    #       refType: dataos
+
+
+    # inputs:
+    #   - refType: dataos
+    #     ref: dataos://thirdparty01:onboarding/customer.csv
+
+    #   - refType: dataos
+    #     ref: dataos://thirdparty01:onboarding/purchase.csv
+
+    #   - refType: dataos
+    #     ref: dataos://thirdparty01:onboarding/product.csv
+      

@@ -1,0 +1,31 @@
+name: productaffinity-bundle-sa
+version: v1beta
+type: bundle
+tags:
+  - dataproduct
+description: This bundle resource is for the product affinity SA data product.
+layer: "user"
+bundle:
+  resources:
+    
+    - id: quality_customer01
+      file: build/slo/input/customer.yml
+      workspace: public
+
+    - id: quality_product02
+      file: build/slo/input/product.yml
+      workspace: public
+
+    - id: quality_purchase03
+      file: build/slo/input/purchase.yml
+      workspace: public
+      
+    - id: quality_monitor
+      file: observability/monitor/failed_quality_checks_monitor.yml
+      workspace: public
+
+    - id: quality_pager
+      file: observability/pager/failed_quality_checks_pager_mail.yml
+      workspace: public
+      dependencies:
+        - quality_monitor

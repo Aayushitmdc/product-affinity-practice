@@ -1,0 +1,20 @@
+version: v1
+name: "bigquerynp"
+type: depot
+tags:
+  - dropzone
+  - bigquery
+layer: user
+depot:
+  type: BIGQUERY
+  description: "Google Cloud BigQuery"
+  spec:
+    project: dataos-ck-res-yak-dev
+  external: true
+  # hiveSync: false
+  connectionSecret:
+    - acl: rw
+      type: key-value-properties
+      files:
+        # json_keyfile: /home/kanakgupta/productSpace/depot/key.json
+        json_keyfile: /Users/nandapage/Downloads/np_work/product-affinity-practice/infra/key.json

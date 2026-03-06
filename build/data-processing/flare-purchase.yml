@@ -1,0 +1,75 @@
+version: v1
+name: wf-purchase-data-np
+type: workflow
+tags:
+  - crm
+description: Ingesting purchase data in postgres 
+workflow:
+  # schedule:
+  #   cron: '00 20 * * *'
+  #  # endOn: '2023-12-12T22:00:00Z'
+  #   concurrencyPolicy: Forbid
+  dag:
+    - name: dg-purchase-data
+      spec:
+        tags:
+          - crm
+        stack: flare:6.0
+        compute: runnable-default
+        stackSpec:
+          driver:
+            coreLimit: 2000m
+            cores: 1
+            memory: 2000m
+          executor:
+            coreLimit: 2000m
+            cores: 1
+            instances: 1
+            memory: 2000m
+          job:
+            explain: true
+            logLevel: INFO
+            inputs:
+              - name: purchase_data
+                dataset: dataos://thirdparty01:onboarding/purchase.csv?acl=rw
+                format: csv
+                options:
+                  inferSchema: true
+                 
+            steps:
+              - sequence:
+                  - name: final
+                    sql: >
+                      SELECT 
+                        CAST(customer_id AS LONG) as customer_id,
+                        date_sub(CURRENT_DATE, CAST(recency AS INT)) AS purchase_date,
+                        CAST(recency AS LONG) as  recency,
+                        CAST(mntwines AS LONG) as mntwines, 
+                        CAST(mntmeatproducts AS LONG) as mntmeatproducts, 
+                        CAST(mntfishproducts AS LONG) as mntfishproducts,
+                        CAST(mntsweetproducts AS LONG) as mntsweetproducts,
+                        CAST(mntgoldprods AS LONG) as mntgoldprods,
+                        CAST(mntfruits AS LONG) as mntfruits,
+                        CAST(numdealspurchases AS LONG) as numdealspurchases, 
+                        CAST(numwebpurchases AS LONG) as numwebpurchases, 
+                        CAST(numcatalogpurchases AS LONG) as numcatalogpurchases, 
+                        CAST(numstorepurchases AS LONG) as numstorepurchases,
+                        CAST(numwebvisitsmonth AS LONG) as numwebvisitsmonth
+                      FROM purchase_data
+
+            outputs:
+              - name: final
+                dataset: dataos://postgres:public/purchase_data?acl=rw
+                # format: Iceberg
+                # options:
+                #   saveMode: overwrite
+                #   iceberg:
+                #     properties:
+                #       write.format.default: parquet
+                #       write.metadata.compression-codec: gzip
+                driver: org.postgresql.Driver
+                format: jdbc
+                title: Purchase Dataset
+                options:
+                  saveMode: overwrite
+    

@@ -1,0 +1,54 @@
+
+version: v1
+type: cluster
+tags:
+  - cluster
+  - minerva
+  - dataos:type:resource
+  - dataos:resource:cluster
+  - dataos:layer:system
+  - dataos:workspace:system
+description: the default minerva cluster a
+owner: 
+cluster:
+  compute: new-usecases
+  type: minerva
+  minerva:
+    replicas: 1
+    resources:
+      requests:
+        cpu: 2000m
+        memory: 2Gi
+      limits:
+        cpu: 4000m
+        memory: 10Gi
+    debug:
+      logLevel: INFO
+      trinoLogLevel: ERROR
+    coordinatorEnvs:
+      CONF__config__query.max-stage-count: '300'
+      CONF__config__query.max-memory: '8GB'                # ~80% of total memory limit
+      CONF__config__query.max-memory-per-node: '4GB'       # Half of total
+      CONF__config__query.max-total-memory: '9GB'          # Slightly below total limit
+      "JVM__opts": "-Xmx7G --add-opens=java.base/java.nio=ALL-UNNAMED"  # ~70% of limit
+    workerEnvs:
+      CONF__config__query.max-stage-count: '300'
+      CONF__config__query.max-memory: '8GB'
+      CONF__config__query.max-memory-per-node: '4GB'
+      CONF__config__query.max-total-memory: '9GB'
+      CONF__config__query.max-revocable-memory-per-node: '2GB'
+      "JVM__opts": "-Xmx7G --add-opens=java.base/java.nio=ALL-UNNAMED"
+    depots:
+      - address: dataos://sourcemssqlcdc:default
+      - address: dataos://azurelakehouse:default
+      - address: dataos://sinksnowflake:default
+
+    catalogs:
+      - name: cache
+        type: memory
+        properties:
+          memory.max-data-per-node: 128MB
+
+  runAsUser: minerva-cluster
+  maintenance:
+    restartCron: 13 1 */2 * *

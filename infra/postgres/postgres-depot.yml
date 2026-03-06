@@ -1,0 +1,26 @@
+name: postgres
+version: v2alpha
+type: depot
+layer: user
+depot:
+  type: jdbc                 
+  description: default postgres depot
+  external: true
+  secrets:
+    - name: postgres-rw
+      keys: 
+        - postgres-rw
+      allkeys: true
+
+    - name: postgres-r
+      keys: 
+        - postgres-r
+      allkeys: true
+    
+  jdbc:
+    subprotocol: postgresql
+    host: "sys-db-dataos-ck-rjhk-dataos-stg.postgres.database.azure.com"
+    port: 5432
+    database: modern-postgres
+
+    # [sys-db-dataos-ck-rjhk-dataos-stg.postgres.database.azure.com](http://sys-db-dataos-ck-rjhk-dataos-stg.postgres.database.azure.com/)

@@ -1,0 +1,17 @@
+version: v1
+name: bq-depot-scan
+type: workflow
+tags:
+  - bq-depot-scan
+description: The job scans schema tables and register data to metis
+workflow:
+  dag:
+    - name: bq-depot-scan
+      description: The job scans schema from BQ depot tables and register data to metis
+      spec:
+        tags:
+          - scanner
+        stack: scanner:2.0
+        compute: runnable-default
+        stackSpec:
+          depot: dataos://bigquery

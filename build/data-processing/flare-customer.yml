@@ -1,0 +1,70 @@
+# Important: Replace 'abc' with your initials to personalize and distinguish the resource you’ve created.
+version: v1
+name: wf-customer-data-np
+type: workflow
+tags:
+  - crm
+description: Ingesting customer data in postgres
+workflow:
+
+  # schedule:
+  #   cron: '00 20 * * *'
+  #  # endOn: '2023-12-12T22:00:00Z'
+  #   concurrencyPolicy: Forbid
+  dag:
+    - name: dg-customer-data
+      spec:
+        tags:
+          - crm
+        stack: flare:6.0
+        compute: runnable-default
+        stackSpec:
+          driver:
+            coreLimit: 2000m
+            cores: 1
+            memory: 2000m
+          executor:
+            coreLimit: 2000m
+            cores: 1
+            instances: 1
+            memory: 2000m
+          job:
+            explain: true
+            logLevel: INFO
+            inputs:
+              - name: customer_data
+                dataset: dataos://thirdparty01:onboarding/customer.csv
+                format: csv
+                options:
+                  inferSchema: true
+
+            steps:
+              - sequence:
+                  - name: final
+                    sql: >
+                      SELECT 
+                        CAST(customer_id AS LONG)  as customer_id,
+                        CAST(birth_year AS LONG) as birth_year,
+                        education, 
+                        marital_status, 
+                        CAST(income AS DOUBLE) as income,
+                        country,
+                        current_timestamp() as created_at
+                      FROM customer_data
+                    
+            outputs:
+              - name: final
+                dataset: dataos://postgres:public/customer_data?acl=rw
+                # format: Iceberg
+                # options:
+                #   saveMode: overwrite
+                #   iceberg:
+                #     properties:
+                #       write.format.default: parquet
+                #       write.metadata.compression-codec: gzip
+                driver: org.postgresql.Driver
+                format: jdbc
+                options:
+                  saveMode: overwrite
+                  
+
